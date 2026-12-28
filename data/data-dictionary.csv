@@ -1,0 +1,6 @@
+field,type,unit_or_format,constraints_and_notes
+product_id,string,PRODUCT-XXX,Non-empty synthetic identifier; flag duplicates
+name,string,text,Synthetic product name; do not silently replace missing values
+category,string,enum (Office/Electronics/Accessories/Home),Allowed synthetic storefront category
+price,number,synthetic currency units,Do not silently replace missing values; flag if < 0
+stock,integer,units,Do not silently replace missing values; flag if < 0

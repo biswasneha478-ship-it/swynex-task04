@@ -1,0 +1,4 @@
+case_id,case_type,input_summary,expected_result,observed_result,status,evidence_file
+TC-01,normal,24 synthetic records in mock-input.json + Office filter,Records render with status count and no crash,24 synthetic records loaded; card grid and filters rendered without runtime error,pass,evidence/validation-log.png
+TC-02,empty_missing,Empty array [] or missing price/name fields / no-match search,No crash; status/fallback message displayed,Empty/no-match status shown cleanly without breaking UI,pass,evidence/validation-log.png
+TC-03,constraint_violation,Duplicate product_id in mock-input.json (PRODUCT-001 to PRODUCT-008),Warning banner shown without hiding valid UI,Constraint warning banner displayed above grid while preserving valid cards,pass,evidence/validation-log.png

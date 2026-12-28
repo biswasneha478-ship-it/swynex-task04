@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Swynex Storefront Demo (Test-Only)</title>
+  <style>
+    :root {
+      --focus: #0b57d0;
+      --border: #cbd5e1;
+      --bg: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.5;
+    }
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--focus);
+      color: #ffffff;
+      padding: 10px 14px;
+      z-index: 100;
+      text-decoration: none;
+      border-radius: 6px;
+    }
+    .skip-link:focus {
+      left: 12px;
+      top: 12px;
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+    header, main {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    input, select, button {
+      min-height: 42px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 1rem;
+      background: #fff;
+      color: var(--text);
+    }
+    button {
+      cursor: pointer;
+      font-weight: 600;
+    }
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 12px;
+    }
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      background: #fff;
+    }
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 1.1rem;
+    }
+    .card p {
+      margin: 4px 0;
+      color: var(--muted);
+    }
+    .warn {
+      color: #991b1b;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      padding: 10px 12px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.8rem;
+      background: #f1f5f9;
+      color: #334155;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to products</a>
+  <header>
+    <span class="badge">Synthetic Test-Only Demo</span>
+    <h1>Simulated Retail Storefront</h1>
+    <div class="controls">
+      <label for="search" class="sr-only">Search products</label>
+      <input id="search" type="search" placeholder="Search by name or ID" />
+
+      <label for="category" class="sr-only">Filter by category</label>
+      <select id="category">
+        <option value="">All categories</option>
+        <option value="Office">Office</option>
+        <option value="Electronics">Electronics</option>
+        <option value="Accessories">Accessories</option>
+        <option value="Home">Home</option>
+      </select>
+
+      <button id="resetBtn" type="button">Reset</button>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <div id="warnings" aria-live="polite"></div>
+    <p id="status" role="status"></p>
+    <div id="grid" class="grid"></div>
+  </main>
+
+  <script>
+    const grid = document.getElementById('grid');
+    const statusEl = document.getElementById('status');
+    const warningsEl = document.getElementById('warnings');
+    const searchEl = document.getElementById('search');
+    const categoryEl = document.getElementById('category');
+    let items = [];
+
+    function render() {
+      const q = searchEl.value.trim().toLowerCase();
+      const cat = categoryEl.value;
+      const seenIds = new Set();
+      const issues = [];
+
+      const filtered = items.filter((row) => {
+        if (!row || typeof row !== 'object') return false;
+        if (row.product_id && seenIds.has(row.product_id)) {
+          issues.push(`Duplicate product_id: ${row.product_id}`);
+        }
+        if (row.product_id) seenIds.add(row.product_id);
+
+        const priceNum = Number(row.price);
+        const stockNum = Number(row.stock);
+        if (Number.isFinite(priceNum) && priceNum < 0) {
+          issues.push(`Negative price on ${row.product_id ?? 'unknown'}`);
+        }
+        if (Number.isFinite(stockNum) && stockNum < 0) {
+          issues.push(`Negative stock on ${row.product_id ?? 'unknown'}`);
+        }
+
+        const matchQ =
+          !q ||
+          String(row.name ?? '').toLowerCase().includes(q) ||
+          String(row.product_id ?? '').toLowerCase().includes(q);
+        const matchC = !cat || row.category === cat;
+        return matchQ && matchC;
+      });
+
+      warningsEl.innerHTML = issues.length
+        ? `<div class="warn">Constraint warnings: ${issues.slice(0, 6).join(' | ')}</div>`
+        : '';
+
+      grid.innerHTML = '';
+      if (!filtered.length) {
+        statusEl.textContent = 'No matching products found (empty/missing input or no filter match).';
+        return;
+      }
+      statusEl.textContent = `Showing ${filtered.length} synthetic items.`;
+
+      for (const row of filtered) {
+        const card = document.createElement('article');
+        card.className = 'card';
+        card.innerHTML = `
+          <h2>${row.name ?? 'Missing name'}</h2>
+          <p><strong>ID:</strong> ${row.product_id ?? 'Missing'}</p>
+          <p><strong>Category:</strong> ${row.category ?? 'Missing'}</p>
+          <p><strong>Price:</strong> ${row.price ?? 'Missing'}</p>
+          <p><strong>Stock:</strong> ${row.stock ?? 'Missing'}</p>
+        `;
+        grid.appendChild(card);
+      }
+    }
+
+    async function loadData() {
+      try {
+        const res = await fetch('../data/mock-input.json');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        items = Array.isArray(data) ? data : [];
+      } catch (err) {
+        items = [];
+        warningsEl.innerHTML = `<div class="warn">Could not load input: ${err.message}</div>`;
+      }
+      render();
+    }
+
+    searchEl.addEventListener('input', render);
+    categoryEl.addEventListener('change', render);
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      searchEl.value = '';
+      categoryEl.value = '';
+      render();
+    });
+
+    loadData();
+  </script>
+</body>
+</html>
