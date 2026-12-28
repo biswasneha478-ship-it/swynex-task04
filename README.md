@@ -9,7 +9,7 @@
 - **Validation log:** `data/validation-template.csv` + screenshots in `evidence/` (`keyboard-focus.png`, `mobile-375.png`, `validation-log.png`).
 
 ## Local Setup & Run
-1. Open the folder in VS Code (Trusted Mode).
+1. Open `swynex-task04` in VS Code (Trusted Mode).
 2. Run a local static server:
    ```powershell
    py -m http.server 8080
